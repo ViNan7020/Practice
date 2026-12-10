@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Product Table";
+    
+}
+@model ProductViewModel
+
+
+    <div class="text-center">
+        <h1 class="display-4 mb-2">Product Table</h1>
+
+    @foreach (var prod in Model.ProductComponents ?? Enumerable.Empty<ProductComponent>())
+        {
+            <partial name="ProductEntity" model="prod" />
+        }
+
+    </div>
+

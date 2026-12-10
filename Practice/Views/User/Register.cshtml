@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container">
+    <form class="col-3" asp-controller="User" asp-action="Create" method="post">
+        <div class="flex flex-column justify-content-center ">
+            <div class="" style="width:fit-content;">
+                <label name="LoginLabel" for="Login">
+                    Login
+                    <br />
+                    <input name="Login" type="text" id="Login"/>
+                    
+                </label>
+            </div>
+            
+            <div style="width:fit-content;">
+                <label name="FirstNameLabel" for="FirstName">
+                    FirstName
+                    <br />
+                    <input name="FirstName" type="text" id="FirstName" />
+                    
+                </label>
+            </div>
+            
+            <div style="width:fit-content;">
+                <label name="SecondNameLabel" for="SecondName">
+                    SecondName
+                    <br />
+                    <input name="SecondName" type="text" id="SecondName" />
+                    
+                </label>
+            </div>
+            
+            <div style="width:fit-content;">
+                <label name="LastNameLabel" for="LastNamen">
+                    LastName
+                    <br />
+                    <input name="LastName" type="text" id="LastName" />
+                    
+                </label>
+            </div>
+        </div>
+        <button type="submit">
+            Submit
+        </button>
+    </form>
+</div>
