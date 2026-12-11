@@ -1,4 +1,5 @@
 using Practice.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Practice.Data;
 
@@ -91,9 +92,11 @@ public static class SeedData
     /// </summary>  
     public static void Seed(IApplicationBuilder app)
     {
-       ShoesContext db = app.ApplicationServices
-               .CreateScope().ServiceProvider
-               .GetRequiredService<ShoesContext>();
+        using var scope = app.ApplicationServices.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ShoesContext>();
+
+        db.Database.ExecuteSqlRaw(
+            "CREATE UNIQUE INDEX IF NOT EXISTS UX_T_User_FLogin ON T_User (f_Login COLLATE NOCASE)");
 
         if (db.TProducts.Any())
             return;

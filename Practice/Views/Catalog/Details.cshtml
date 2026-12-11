@@ -1,0 +1,84 @@
+@model ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.ProductTitle;
+}
+
+<div class="page-heading">
+    <a class="text-link" asp-controller="Catalog" asp-action="Index">Каталог</a>
+    <span class="muted-text">/</span>
+    <span>@Model.Product.ProductTitle</span>
+</div>
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert"><span class="alert__icon" aria-hidden="true">⚠</span><strong>Ошибка.</strong> @errorMessage</div>
+}
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><strong>Готово.</strong> @successMessage</div>
+}
+
+<section class="product-detail">
+    <div class="product-detail__image">
+        <img src="@Model.Product.ProductImageUrl" alt="@Model.Product.ProductTitle" />
+    </div>
+    <div class="product-detail__content">
+        <p class="eyebrow">@Model.Product.ProductCategory · @Model.Product.ProductSubCategory</p>
+        <h1>@Model.Product.ProductTitle</h1>
+        <p class="product-detail__maker">@Model.Product.ProductFabricator</p>
+        <p>@Model.Product.ProductDescription</p>
+        <dl class="product-facts">
+            <div><dt>Состав</dt><dd>@Model.Product.ProductCompound</dd></div>
+            <div><dt>Размерный ряд</dt><dd>@(Model.SizeRange.Count > 0 ? string.Join(", ", Model.SizeRange) : "Не указан")</dd></div>
+            <div><dt>Наличие</dt><dd>@Model.Product.StockAvailability, @Model.Product.ProductStockCount пар</dd></div>
+        </dl>
+        <div class="product-price">
+            @if (Model.Product.HasDiscount)
+            {
+                <span class="product-price__old">@Model.Product.OriginalPrice?.ToString("N2") ₽</span>
+                <span class="discount-label">−25%</span>
+            }
+            @if (Model.Product.ProductPrice.HasValue)
+            {
+                <strong>@Model.Product.ProductPrice.Value.ToString("N2") ₽</strong>
+            }
+            else
+            {
+                <strong>Цена не указана</strong>
+            }
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @if (Model.StockOptions.Count > 0 && Model.Product.ProductPrice.HasValue)
+            {
+                <form asp-action="AddToCart" method="post" class="order-form">
+                    <div class="form-field">
+                        <label for="stockItemId">Размер</label>
+                        <select id="stockItemId" name="stockItemId" required>
+                            @foreach (var option in Model.StockOptions)
+                            {
+                                <option value="@option.StockItemId" data-available="@option.AvailableCount">@option.Size.ToString() — в наличии: @option.AvailableCount</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-field order-form__quantity">
+                        <label for="quantity">Количество, пар</label>
+                        <input id="quantity" name="quantity" type="number" min="1" max="@Model.StockOptions.Max(option => option.AvailableCount)" value="1" required />
+                    </div>
+                    <button class="button button--primary" type="submit">Добавить в заказ</button>
+                </form>
+            }
+            else
+            {
+                <p class="notice notice--warning">Товар временно недоступен для заказа.</p>
+            }
+        }
+        else
+        {
+            <p class="notice">Чтобы выбрать размер и оформить заказ, войдите по логину из списка пользователей.</p>
+            <a class="button button--primary" asp-controller="User" asp-action="Index" asp-route-returnUrl="@Url.Action("Details", "Catalog", new { id = Model.Product.ProductId })">Войти для заказа</a>
+        }
+    </div>
+</section>

@@ -1,31 +1,42 @@
-﻿@model ProductComponent
-<div class="card cart-outline-primary m-1 p-1 flex-row align-items-center column-gap-3">
-    <div class="border-2 img-thumbnail col-3">
-        <img class="img-fluid" src="images/@Model.ProductImageRoote" style="object-fit:cover;" />
-    </div>
-    <div class="flex-fill flex-column col-8 text-start">
-        <div class="bg-faded pb-1">
-            <small>
-                @Model.ProductCategories   
-            </small>
+@model ProductComponent
+
+<article class="product-card @(Model.IsLowStock ? "product-card--low-stock" : "")">
+    <a class="product-card__image" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.ProductId">
+        <img src="@Model.ProductImageUrl" alt="@Model.ProductTitle" loading="lazy" />
+    </a>
+
+    <div class="product-card__body">
+        <div class="product-card__info">
+            <h2>
+                <span class="product-card__maker">@Model.ProductFabricator</span>
+                <span class="product-card__separator">|</span>
+                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.ProductId">@Model.ProductTitle</a>
+            </h2>
+            <p class="product-card__category">@Model.ProductCategory · @Model.ProductSubCategory</p>
+            <p class="product-card__quantity">Количество: <strong>@Model.ProductStockCount пар</strong></p>
+            <span class="stock-pill @(Model.IsLowStock ? "stock-pill--low" : "")">@Model.StockAvailability</span>
+            <p class="product-card__description">@Model.ProductDescription</p>
+            <p class="product-card__compound"><span>Состав:</span> @Model.ProductCompound</p>
+            <a class="text-link product-card__link" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.ProductId">
+                @(User.Identity?.IsAuthenticated == true ? "Выбрать размер" : "Подробнее")
+                <span aria-hidden="true">→</span>
+            </a>
         </div>
-        <div class="bg-faded pb-1">
-            <small>
-                @Model.ProductSubCategories   
-            </small>
+
+        <div class="product-card__price">
+            @if (Model.HasDiscount)
+            {
+                <span class="product-price__old">@Model.OriginalPrice?.ToString("N2") ₽</span>
+                <span class="discount-label">−25%</span>
+            }
+            @if (Model.ProductPrice.HasValue)
+            {
+                <strong>@Model.ProductPrice.Value.ToString("N2") ₽</strong>
+            }
+            else
+            {
+                <strong>Цена не указана</strong>
+            }
         </div>
-        <div class="bg-faded pb-1">
-            <small>
-                @Model.ProductDescription
-            </small>
-        </div>
     </div>
-    <div class="bg-faded p-1">
-        <h6>
-            @Model.ProductFabricator | @Model.ProductTitle
-        </h6>
-    </div>
-    <div class=" align-content-center h-50 m-2 col-1" style="float:right;">
-        <b>@Model.ProductCast.ToString()₽</b>
-    </div>
-</div>
+</article>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Изображение товара отсутствует</title>
+  <rect width="640" height="480" fill="#f1f7f4"/>
+  <path d="M190 285c55-5 88-35 115-78 10-16 25-22 40-13l54 34c18 11 37 18 58 21l38 5c20 3 33 18 33 37v23H175v-7c0-12 5-20 15-22Z" fill="#d2f6e7" stroke="#70b2af" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M205 313h310" stroke="#347f7c" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="320" cy="177" r="39" fill="#fff" stroke="#70b2af" stroke-width="8"/>
+  <path d="M306 177h28M320 163v28" stroke="#347f7c" stroke-width="7" stroke-linecap="round"/>
+  <text x="320" y="382" text-anchor="middle" font-family="Calibri, Arial, sans-serif" font-size="27" fill="#637571">Изображение отсутствует</text>
+</svg>

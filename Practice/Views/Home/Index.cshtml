@@ -1,3 +1,30 @@
-﻿@{
-    ViewData["Title"] = "Welcome";
+@{
+    ViewData["Title"] = "Чудо-обувь";
 }
+
+<section class="home-hero">
+    <div class="home-hero__copy">
+        <p class="eyebrow">Магазин обуви · каталог моделей</p>
+        <h1>Комфорт начинается с правильной пары</h1>
+        <p>Подберите обувь для каждого дня. Смотрите наличие по размерам, выбирайте подходящую модель и оформляйте заказ в несколько шагов.</p>
+        <div class="home-hero__actions">
+            <a class="button button--primary" asp-controller="Catalog" asp-action="Index">Открыть каталог</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="button button--secondary" asp-controller="User" asp-action="Index">Войти по логину</a>
+            }
+        </div>
+    </div>
+    <div class="home-hero__mark" aria-label="Чудо-обувь">
+        <span class="home-hero__mark-small">МАГАЗИН</span>
+        <strong>ЧУДО<br />ОБУВЬ</strong>
+        <span class="home-hero__mark-line"></span>
+        <span class="home-hero__mark-small">НАЙДИТЕ СВОЮ ПАРУ</span>
+    </div>
+</section>
+
+<section class="home-notes" aria-label="Преимущества каталога">
+    <article><span>01</span><h2>Актуальные остатки</h2><p>Количество пар рассчитывается по всем размерам модели.</p></article>
+    <article><span>02</span><h2>Специальные цены</h2><p>Скидка 25% применяется к товарам без заказов за прошлый календарный месяц.</p></article>
+    <article><span>03</span><h2>Удобный заказ</h2><p>Выберите размер и количество, проверьте корзину и подтвердите заказ.</p></article>
+</section>

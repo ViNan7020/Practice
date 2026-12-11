@@ -1,15 +1,31 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Migrations;
-using Practice;
 using Practice.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<ShoesContext>();
+builder.Services.AddDbContext<ShoesContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IFootRepository, FootRepository>();
 builder.Services.AddValidation();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "Practice.Auth";
+        options.LoginPath = "/User/Index";
+        options.AccessDeniedPath = "/User/Index";
+        options.SlidingExpiration = true;
+    });
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -22,27 +38,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
-
+app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
-
-app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
-
-app.MapControllerRoute(
-    name: "CatalogMain",
     pattern: "{controller=Catalog}/{action=Index}/{id?}");
-
-app.MapControllerRoute(
-    name: "RegisterPage",
-    pattern: "{controller=User}/{action=Register}/{id?}");
-
-app.MapControllerRoute(
-    name: "RegisterPage",
-    pattern: "{controller=User}/{action=Index}/{id?}");
 
 SeedData.Seed(app);
 app.Run();

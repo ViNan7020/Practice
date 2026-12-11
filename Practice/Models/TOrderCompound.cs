@@ -12,6 +12,9 @@ public partial class TOrderCompound
 
     public int FStockItemId { get; set; }
 
+    [Range(1, int.MaxValue, ErrorMessage = "Количество в заказе должно быть больше нуля")]
+    public int FStockItemCount { get; set; }
+
     [Required(ErrorMessage = "Заказ не указан")]
     public virtual TOrder FOrder { get; set; } = null!;
 

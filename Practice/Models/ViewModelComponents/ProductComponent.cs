@@ -1,15 +1,20 @@
-﻿namespace Practice.Models.ViewModelComponents
+﻿namespace Practice.Models.ViewModelComponents;
+
+public sealed class ProductComponent
 {
-    public class ProductComponent
-    {
-        public required int ProductId { get; set; }
-        public required string ProductTitle {  get; set; }
-        public required string ProductFabricator {  get; set; }
-        public string? ProductDescription {  get; set; }
-        public string? ProductCategories {  get; set; }
-        public string? ProductSubCategories {  get; set; }
-        public decimal ProductCast {  get; set; }
-        public int ProductStorckItemCount {  get; set; }
-        public string? ProductImageRoote { get; set; }
-    }
+    public int ProductId { get; set; }
+    public string ProductTitle { get; set; } = string.Empty;
+    public string ProductFabricator { get; set; } = string.Empty;
+    public string ProductDescription { get; set; } = string.Empty;
+    public string ProductCompound { get; set; } = string.Empty;
+    public string ProductCategory { get; set; } = string.Empty;
+    public string ProductSubCategory { get; set; } = string.Empty;
+    public decimal? OriginalPrice { get; set; }
+    public decimal? ProductPrice { get; set; }
+    public bool HasDiscount { get; set; }
+    public int ProductStockCount { get; set; }
+    public string ProductImageUrl { get; set; } = string.Empty;
+
+    public string StockAvailability => ProductStockCount > 5 ? "Много" : "Мало";
+    public bool IsLowStock => ProductStockCount <= 3;
 }

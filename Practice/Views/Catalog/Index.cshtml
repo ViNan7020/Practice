@@ -1,17 +1,80 @@
-﻿@{
-    ViewData["Title"] = "Product Table";
-    
+﻿@model ProductViewModel
+
+@{
+    ViewData["Title"] = "Каталог обуви";
 }
-@model ProductViewModel
 
-
-    <div class="text-center">
-        <h1 class="display-4 mb-2">Product Table</h1>
-
-    @foreach (var prod in Model.ProductComponents ?? Enumerable.Empty<ProductComponent>())
-        {
-            <partial name="ProductEntity" model="prod" />
-        }
-
+<section class="catalog-intro">
+    <div>
+        <p class="eyebrow">Чудо-обувь · каталог</p>
+        <h1>Найдите свою пару</h1>
+        <p>Модели для повседневной жизни, работы и движения. Актуальные остатки и цены — в каждой карточке.</p>
     </div>
+    <div class="catalog-intro__count">
+        <strong>@Model.ProductComponents.Count</strong>
+        <span>моделей в каталоге</span>
+    </div>
+</section>
 
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert"><span class="alert__icon" aria-hidden="true">⚠</span><strong>Ошибка.</strong> @errorMessage</div>
+}
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><strong>Готово.</strong> @successMessage</div>
+}
+@if (TempData["InfoMessage"] is string infoMessage)
+{
+    <div class="alert alert-info" role="status"><span class="alert__icon" aria-hidden="true">ℹ</span><strong>Информация.</strong> @infoMessage</div>
+}
+
+@if (Model.CanFilter)
+{
+    <form asp-action="Index" method="get" class="catalog-filters" data-catalog-filter>
+        <div class="form-field catalog-filters__search">
+            <label for="search">Поиск по названию и описанию</label>
+            <input id="search" name="search" value="@Model.SearchTerm" type="search" placeholder="Например, кроссовки для бега" autocomplete="off" />
+        </div>
+        <div class="form-field">
+            <label for="categoryId">Категория</label>
+            <select id="categoryId" name="categoryId">
+                <option value="">Все категории</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Value" selected="@(Model.SelectedCategoryId?.ToString() == category.Value ? "selected" : null)">@category.Text</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="sortOrder">Сортировка по цене</label>
+            <select id="sortOrder" name="sortOrder">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.SortOrder) ? "selected" : null)">По умолчанию</option>
+                <option value="priceAsc" selected="@(Model.SortOrder == "priceAsc" ? "selected" : null)">Сначала дешевле</option>
+                <option value="priceDesc" selected="@(Model.SortOrder == "priceDesc" ? "selected" : null)">Сначала дороже</option>
+            </select>
+        </div>
+        <a class="button button--quiet catalog-filters__reset" asp-action="Index">Сбросить</a>
+    </form>
+}
+else
+{
+    <p class="notice">Войдите в систему, чтобы искать товары, фильтровать каталог и сортировать его по цене.</p>
+}
+
+<div class="catalog-grid">
+    @if (Model.ProductComponents.Count == 0)
+    {
+        <div class="empty-state">
+            <h2>Ничего не найдено</h2>
+            <p>Измените поисковый запрос или выберите другую категорию.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var product in Model.ProductComponents)
+        {
+            <partial name="ProductEntity" model="product" />
+        }
+    }
+</div>

@@ -1,0 +1,86 @@
+@model CartViewModel
+
+@{
+    ViewData["Title"] = "Текущий заказ";
+}
+
+<div class="page-heading">
+    <a class="text-link" asp-controller="Catalog" asp-action="Index">Каталог</a>
+    <span class="muted-text">/</span>
+    <span>Текущий заказ</span>
+</div>
+
+<h1 class="page-title">Текущий заказ</h1>
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert"><span class="alert__icon" aria-hidden="true">⚠</span><strong>Ошибка.</strong> @errorMessage</div>
+}
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><strong>Готово.</strong> @successMessage</div>
+}
+@if (TempData["InfoMessage"] is string infoMessage)
+{
+    <div class="alert alert-info" role="status"><span class="alert__icon" aria-hidden="true">ℹ</span><strong>Информация.</strong> @infoMessage</div>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state">
+        <h2>В заказе пока нет товаров</h2>
+        <p>Выберите модель в каталоге, укажите размер и количество пар.</p>
+        <a class="button button--primary" asp-controller="Catalog" asp-action="Index">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <div class="cart-list">
+        @foreach (var item in Model.Items)
+        {
+            <article class="cart-item @(item.ExceedsStock ? "cart-item--warning" : "")">
+                <img src="@item.ImageUrl" alt="@item.ProductTitle" />
+                <div class="cart-item__details">
+                    <h2>@item.ProductTitle</h2>
+                    <p>@item.Fabricator · размер @item.Size</p>
+                    <p>Количество: <strong>@item.Quantity</strong> из @item.AvailableCount доступных пар</p>
+                    @if (item.ExceedsStock)
+                    {
+                        <p class="field-error">На складе осталось меньше пар, чем указано в заказе. Удалите позицию и добавьте её заново.</p>
+                    }
+                    @if (item.UnitPrice is null)
+                    {
+                        <p class="field-error">У товара не указана корректная цена. Удалите позицию из заказа.</p>
+                    }
+                </div>
+                <div class="cart-item__price">
+                    <strong>@item.LineTotal.ToString("N2") ₽</strong>
+                    @if (item.UnitPrice.HasValue)
+                    {
+                        <span>@item.UnitPrice.Value.ToString("N2") ₽ / пара</span>
+                    }
+                    <form asp-action="RemoveFromCart" method="post">
+                        <input type="hidden" name="stockItemId" value="@item.StockItemId" />
+                        <button class="button button--quiet" type="submit">Удалить</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+
+    <div class="cart-summary">
+        <div>
+            <span class="muted-text">Итого по текущим ценам</span>
+            <strong class="cart-summary__total">@Model.Total.ToString("N2") ₽</strong>
+            <span class="muted-text">После подтверждения заказ сохранится, а остатки на складе уменьшатся.</span>
+        </div>
+        <div class="cart-summary__actions">
+            <form asp-action="CancelOrder" method="post">
+                <button class="button button--secondary" type="submit">Отменить заказ</button>
+            </form>
+            <form asp-action="ConfirmOrder" method="post">
+                <button class="button button--primary" type="submit" disabled="@(Model.HasStockIssues ? "disabled" : null)">Подтвердить заказ</button>
+            </form>
+        </div>
+    </div>
+}
